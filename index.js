@@ -25,4 +25,10 @@ async function main() {
 
 }
 
-main();
+// En local se sincroniza la base y se escucha en el puerto 3005.
+// En Vercel existe la variable VERCEL: Vercel ejecuta la app exportada como una función,
+// así que no se llama a listen ni a sync (las tablas ya se crearon con la semilla).
+// Es el mismo patrón del código de la clase de despliegue.
+if (!process.env.VERCEL) main();
+
+export default app;
