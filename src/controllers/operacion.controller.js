@@ -56,6 +56,15 @@ const espacios = async (req, resp) => {
   }
 }
 
-const controller = { bandeja, llegada, inasistencia, cancelar, buscar, espacios }
+const encargado = async (req, resp) => {
+  try {
+    const respuesta = await service.buscarEncargado(req.query);
+    return resp.status(200).json(respuesta);
+  } catch (error) {
+    return responderError(error, resp);
+  }
+}
+
+const controller = { encargado, bandeja, llegada, inasistencia, cancelar, buscar, espacios }
 
 export default controller;

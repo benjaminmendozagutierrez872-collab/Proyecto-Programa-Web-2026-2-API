@@ -85,3 +85,9 @@ GET {{url}}/espacios?sedeId=1
 
 ### 16. Bandeja otra vez → 6 atendidas, 3 inasistencias, 2 canceladas; el historial incluye lo que acabas de hacer
 GET {{url}}/bandeja?sedeId=1&fecha={{hoy}}
+
+### 17. Puente temporal: id numérico del encargado por su correo → { id: 2, …, sedeAsignadaId: 1 }
+GET {{url}}/encargados?correo=cruiz@ulima.edu.pe
+
+### 18. Bloques horarios ordenados por hora (los usan los chips del formulario de bloqueos) → 15
+GET http://localhost:3005/bloques-horarios

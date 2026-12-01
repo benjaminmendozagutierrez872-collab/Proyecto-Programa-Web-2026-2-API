@@ -172,6 +172,19 @@ repository.findBloqueosCreados = async ({ sedeId, desde, hasta }) => {
   }
 }
 
+/** Encargado por su correo (puente temporal mientras el login de la HU-1 no use el API). */
+repository.findEncargadoPorCorreo = async (correo) => {
+  try {
+    return await Usuario.findOne({
+      where: { correo, rol: 'encargado' },
+      attributes: ['id', 'nombres', 'apellidos', 'correo', 'sedeAsignadaId']
+    });
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
 /** Espacios de una sede (para el filtro "Espacio" de la búsqueda). */
 repository.findEspacios = async (sedeId) => {
   try {

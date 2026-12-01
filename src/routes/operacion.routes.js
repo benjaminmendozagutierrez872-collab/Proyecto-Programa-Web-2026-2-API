@@ -5,6 +5,7 @@ import controller from '../controllers/operacion.controller.js';
 
 const router = express.Router();
 
+router.get('/encargados', controller.encargado);                    // GET /operacion/encargados?correo=…  (puente temporal, ver servicio)
 router.get('/bandeja', controller.bandeja);                         // GET /operacion/bandeja?sedeId=1&fecha=2026-11-25
 router.get('/espacios', controller.espacios);                       // GET /operacion/espacios?sedeId=1
 router.get('/reservas', controller.buscar);                         // GET /operacion/reservas?sedeId=1&texto=…&espacioId=&estado=

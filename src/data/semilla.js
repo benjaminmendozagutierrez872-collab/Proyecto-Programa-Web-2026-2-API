@@ -12,6 +12,7 @@
 // El frontend usa ids de texto ("usr_101", "esp_001", "bloque_003").
 // Aquí cada lista recibe ids numéricos 1, 2, 3… y un Map traduce el id viejo al nuevo.
 
+import '../config/zonaHoraria.js' // primero: fechas relativas a hoy en Lima
 import sequelize from '../config/database.js'
 import {
   Sede, Usuario, Espacio, Equipamiento, BloqueHorario,
