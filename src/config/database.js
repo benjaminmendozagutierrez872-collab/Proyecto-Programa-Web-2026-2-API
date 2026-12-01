@@ -19,6 +19,7 @@ const sequelize = process.env.DATABASE_URL
       dialectOptions: {
         ssl: { require: true, rejectUnauthorized: false }
       },
+      pool: { max: 2 },           // pocas conexiones por función: Vercel abre varias instancias
       logging: false
     })
   : new Sequelize(database, username, password, {

@@ -85,4 +85,6 @@ y el controlador responde con `responderError`. El frontend recibe siempre la mi
    `npm run semilla:nube`. (`.env` no se sube a GitHub.)
 3. **API:** en Vercel → Add New → Project → importa este repositorio. Vercel detecta Express por `app.js`
    (que hace `export default app`); no hay que configurar build ni puerto.
-4. Prueba `GET https://<tu-api>.vercel.app/` → `HEALTHY`. Esa URL es la que usa el frontend (`VITE_API_URL`).
+4. Prueba la API desplegada con `src/tests/despliegue.http` (solo lecturas).
+   URL: https://proyecto-programa-web-2026-2-api.vercel.app (la de **Domains**, no la de Deployment).
+5. En Vercel, `index.js` no llama a `listen`: Vercel usa la app exportada (`export default app`).
