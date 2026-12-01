@@ -63,9 +63,15 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-5 | `PUT /operacion/reservas/:id/cancelar` | Cancela como encargado (body: `encargadoId`, `motivo`, `detalle`) |
 | HU-5 | `GET /operacion/reservas?sedeId=1&texto=&espacioId=&estado=` | Búsqueda por código, estudiante, correo o código de alumno |
 | HU-5 | `GET /operacion/espacios?sedeId=1` | Espacios de la sede para el filtro de la búsqueda |
+| HU-5 | `GET /operacion/encargados?correo=…` | **Puente temporal**: id numérico del encargado mientras el login (HU-1) siga en localStorage |
+| HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
 
 En los `PUT` de `/operacion` se puede mandar `"hora": "10:05"` para simular la hora actual al probar
 (como `?hora=10:08` en la bandeja del frontend).
+
+## Zona horaria
+`src/config/zonaHoraria.js` fija `process.env.TZ = 'America/Lima'` y se importa primero en `app.js` y en la semilla.
+Vercel corre en UTC: sin esto, "hoy" y las horas (tolerancia, disponibilidad) se correrían 5 horas.
 
 ## Capas y errores
 `routes` → `controllers` (recibe y responde) → `services` (reglas de negocio) → `repositories` (Sequelize).

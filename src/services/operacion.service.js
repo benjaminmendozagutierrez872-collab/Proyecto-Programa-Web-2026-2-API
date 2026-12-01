@@ -365,7 +365,22 @@ const espaciosDeSede = async ({ sedeId }) => {
   return espacios.map((e) => ({ value: e.id, label: e.nombre }));
 };
 
+/**
+ * GET /operacion/encargados?correo=cruiz@ulima.edu.pe → { id, nombres, apellidos, correo, sedeAsignadaId }
+ * PUENTE TEMPORAL: mientras el login (HU-1) siga en localStorage, el usuario en sesión tiene
+ * un id de texto ('usr_201'). La web busca aquí el id numérico del encargado por su correo.
+ * Cuando el login use el API, el usuario ya tendrá su id numérico y esto deja de usarse.
+ */
+const buscarEncargado = async ({ correo }) => {
+  const texto = String(correo ?? '').trim().toLowerCase();
+  if (!texto) throw crearError(400, 'Indica el correo.', { code: 'VALIDACION', campos: { correo: 'Requerido.' } });
+  const encargado = await repository.findEncargadoPorCorreo(texto);
+  if (!encargado) throw crearError(404, 'No existe un encargado con ese correo.', { code: 'NO_ENCONTRADO' });
+  return encargado;
+};
+
 const service = {
+  buscarEncargado,
   obtenerBandeja, registrarLlegada, marcarInasistencia, cancelarPorEncargado, buscarReservas, espaciosDeSede
 };
 

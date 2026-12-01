@@ -1,5 +1,6 @@
 // Vercel ejecuta este archivo: detecta Express y usa la app que se exporta al final.
 // En local, index.js la importa, sincroniza la base y llama a listen (puerto 3005).
+import './src/config/zonaHoraria.js' // primero: las fechas se calculan con la hora de Lima
 import express from 'express'
 import bodyParser from 'body-parser';
 import cors from 'cors';
@@ -10,6 +11,7 @@ import cors from 'cors';
 // import reservasRouter from './src/routes/reservas.routes.js'      // HU-4 / HU-5
 import disponibilidadRouter from './src/routes/disponibilidad.routes.js' // HU-3
 import bloqueosRouter from './src/routes/bloqueos.routes.js'         // HU-5
+import bloquesHorariosRouter from './src/routes/bloquesHorarios.routes.js' // HU-4 (lectura que usa HU-5)
 import operacionRouter from './src/routes/operacion.routes.js'       // HU-5
 // import incidenciasRouter from './src/routes/incidencias.routes.js' // HU-6
 
@@ -26,6 +28,7 @@ app.get('/', (req, resp) => {
 // app.use('/reservas', reservasRouter);
 app.use('/disponibilidad', disponibilidadRouter);
 app.use('/bloqueos', bloqueosRouter);
+app.use('/bloques-horarios', bloquesHorariosRouter);
 app.use('/operacion', operacionRouter);
 // app.use('/incidencias', incidenciasRouter);
 
