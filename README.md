@@ -48,6 +48,15 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 
 | HU | Método y ruta | Qué hace |
 |---|---|---|
+| HU-1 | `GET /usuarios/sedes` | Lista las sedes activas para el registro de encargados |
+| HU-1 | `POST /usuarios/login` | Inicia sesión, valida credenciales, controla bloqueo por intentos y devuelve `id` y `sedeAsignadaId` numéricos |
+| HU-1 | `POST /usuarios` | Registra un nuevo estudiante o encargado con contraseña cifrada (`crypto.scrypt`) |
+| HU-1 | `GET /usuarios/:id` | Obtiene los datos limpios del perfil o sesión actual del usuario |
+| HU-1 | `PUT /usuarios/:id` | Actualiza nombres, apellidos, carrera o ciclo del usuario |
+| HU-1 | `PUT /usuarios/:id/contrasena` | Cambia la contraseña validando previamente la contraseña actual |
+| HU-1 | `POST /usuarios/recuperacion` | Genera un token temporal (1 h) de recuperación de contraseña |
+| HU-1 | `GET /usuarios/recuperacion/:token` | Verifica si un token de recuperación existe y sigue vigente |
+| HU-1 | `PUT /usuarios/recuperacion/:token` | Restablece la contraseña con un token válido y limpia bloqueos previos |
 | HU-3 | `GET /disponibilidad/opciones` | Valores del panel de filtros: sedes, tipos, equipamiento y órdenes |
 | HU-3 | `GET /disponibilidad/espacios?sedeId&tipo&aforo&equipo&dia&desde&hasta&orden&usuarioId` | Búsqueda: espacios con al menos un bloque libre ese día y en esa franja (`tipo` y `equipo` se pueden repetir) |
 | HU-3 | `GET /disponibilidad/espacios/:id/semana?semana&desde&hasta&usuarioId` | Calendario de lunes a sábado: estado de cada bloque (libre, ocupado, propia, no disponible) y resumen |
@@ -65,6 +74,7 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-5 | `GET /operacion/espacios?sedeId=1` | Espacios de la sede para el filtro de la búsqueda |
 | HU-5 | `GET /operacion/encargados?correo=…` | **Puente temporal**: id numérico del encargado mientras el login (HU-1) siga en localStorage |
 | HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
+
 
 En los `PUT` de `/operacion` se puede mandar `"hora": "10:05"` para simular la hora actual al probar
 (como `?hora=10:08` en la bandeja del frontend).
