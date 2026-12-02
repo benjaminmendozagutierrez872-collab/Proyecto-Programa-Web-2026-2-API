@@ -65,6 +65,12 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-5 | `GET /operacion/espacios?sedeId=1` | Espacios de la sede para el filtro de la búsqueda |
 | HU-5 | `GET /operacion/encargados?correo=…` | **Puente temporal**: id numérico del encargado mientras el login (HU-1) siga en localStorage |
 | HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
+| HU-4 | `GET /reservas?usuarioId=1&estado&desde&hasta&texto` | Mis reservas: próximas e históricas, con filtros |
+| HU-4 | `GET /reservas/validacion?usuarioId&espacioId&bloqueId&fecha` | ¿Se puede reservar ese bloque? Devuelve el impedimento (tope, solapamiento…), el resumen y el uso semanal |
+| HU-4 | `GET /reservas/uso-semanal?usuarioId=1&fecha` | Horas usadas en la semana, inasistencias y bloqueo |
+| HU-4 | `GET /reservas/:id?usuarioId=1` | Detalle por id o por código (solo su dueño) |
+| HU-4 | `POST /reservas` | Crea la reserva con invitados e historial en una transacción |
+| HU-4 | `PATCH /reservas/:id` | Cancela como estudiante (body: `estado: 'cancelada'`, `usuarioId`, `motivo`); con menos de 2 h queda como tardía |
 
 En los `PUT` de `/operacion` se puede mandar `"hora": "10:05"` para simular la hora actual al probar
 (como `?hora=10:08` en la bandeja del frontend).

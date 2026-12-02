@@ -1,0 +1,70 @@
+### HU-4 · Reservas del estudiante (contra tu base local: npm run semilla + npm run dev)
+### Con la semilla, Ana Gómez es el usuario 1. Usa como fecha un lunes futuro.
+
+@api = http://localhost:3005
+@fecha = 2026-12-14
+
+### 1. ¿Se puede reservar ese bloque? (lo usa el modal al abrirse)
+GET {{api}}/reservas/validacion?usuarioId=1&espacioId=2&bloqueId=7&fecha={{fecha}}
+
+### 2. Crear una reserva con invitados → 201
+POST {{api}}/reservas
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "espacioId": 2,
+  "bloqueId": 7,
+  "fecha": "{{fecha}}",
+  "motivo": "Avance del proyecto final",
+  "asistentes": 3,
+  "invitados": [
+    { "nombre": "Diego Salazar", "correo": "diego.salazar@ulima.edu.pe" },
+    { "correo": "valeria.chavez@ulima.edu.pe" }
+  ]
+}
+
+### 3. El mismo bloque otra vez → 409 BLOQUE_OCUPADO
+POST {{api}}/reservas
+Content-Type: application/json
+
+{ "usuarioId": 1, "espacioId": 2, "bloqueId": 7, "fecha": "{{fecha}}", "motivo": "Otra vez", "asistentes": 1 }
+
+### 4. Misma hora en otro espacio → 409 SOLAPAMIENTO
+POST {{api}}/reservas
+Content-Type: application/json
+
+{ "usuarioId": 1, "espacioId": 5, "bloqueId": 7, "fecha": "{{fecha}}", "motivo": "Estudio grupal", "asistentes": 1 }
+
+### 5. Motivo corto e invitado que no es @ulima → 400 VALIDACION con campos
+POST {{api}}/reservas
+Content-Type: application/json
+
+{ "usuarioId": 1, "espacioId": 3, "bloqueId": 8, "fecha": "{{fecha}}", "motivo": "abc", "asistentes": 2, "invitados": [{ "correo": "x@gmail.com" }] }
+
+### 6. Mis reservas (próximas e históricas)
+GET {{api}}/reservas?usuarioId=1
+
+### 7. Mis reservas con filtros
+GET {{api}}/reservas?usuarioId=1&estado=confirmada&texto=sala
+
+### 8. Uso de la semana (horas usadas e inasistencias)
+GET {{api}}/reservas/uso-semanal?usuarioId=1&fecha={{fecha}}
+
+### 9. Detalle por código (solo el dueño)
+GET {{api}}/reservas/RSV-2026-0473?usuarioId=1
+
+### 10. Detalle de una reserva ajena → 403 SIN_PERMISO
+GET {{api}}/reservas/RSV-2026-0473?usuarioId=3
+
+### 11. Cancelar (cambia 34 por el id que devolvió la prueba 2) → 200, estado 'cancelada'
+PATCH {{api}}/reservas/34
+Content-Type: application/json
+
+{ "estado": "cancelada", "usuarioId": 1, "motivo": "Se reprogramó la reunión" }
+
+### 12. Cancelar otra vez la misma → 409 NO_CANCELABLE
+PATCH {{api}}/reservas/34
+Content-Type: application/json
+
+{ "estado": "cancelada", "usuarioId": 1 }
