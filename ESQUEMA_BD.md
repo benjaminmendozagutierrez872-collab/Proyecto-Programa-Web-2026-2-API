@@ -61,6 +61,8 @@ id · usuarioId FK → usuarios (CASCADE) · token STRING unique · expiraEn DAT
 | ubicacion | STRING null | |
 | estado | STRING | disponible \| mantenimiento \| baja |
 | motivoEstado | STRING null | |
+| fechaRestablecimiento | DATEONLY null | solo en mantenimiento (HU-2) |
+| descripcion | TEXT null | descripción del espacio (HU-2) |
 | duracionBloque | INTEGER default 60 | del horario de atención |
 | foto | TEXT null | foto propia del espacio (PR #16 de HU-2). Si es null, el frontend usa la ilustración por tipo (`utils/imagenEspacio.js`) |
 

@@ -7,7 +7,7 @@ import cors from 'cors';
 
 // Un router por entidad. Se agregan a medida que cada HU tenga sus rutas:
 import usuariosRouter from './src/routes/usuarios.routes.js'      // HU-1
-// import espaciosRouter from './src/routes/espacios.routes.js'      // HU-2 / HU-3
+import espaciosRouter from './src/routes/espacios.routes.js'         // HU-2
 // import reservasRouter from './src/routes/reservas.routes.js'      // HU-4 / HU-5
 import disponibilidadRouter from './src/routes/disponibilidad.routes.js' // HU-3
 import bloqueosRouter from './src/routes/bloqueos.routes.js'         // HU-5
@@ -24,7 +24,7 @@ app.get('/', (req, resp) => {
 })
 
 app.use('/usuarios', usuariosRouter);
-// app.use('/espacios', espaciosRouter);
+app.use('/espacios', espaciosRouter);
 // app.use('/reservas', reservasRouter);
 app.use('/disponibilidad', disponibilidadRouter);
 app.use('/bloqueos', bloqueosRouter);
