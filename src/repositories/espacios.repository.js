@@ -4,7 +4,7 @@
 import { Op } from 'sequelize'
 import sequelize from '../config/database.js'
 import {
-  Espacio, Equipamiento, HorarioAtencion, Sede,
+  Espacio, Equipamiento, HorarioAtencion, FotoEspacio, Sede,
   Reserva, BloqueHorario, EventoReserva
 } from '../models/relaciones.js'
 import RepositoryBase from './RepositoryBase.js'
@@ -15,7 +15,8 @@ const repository = new RepositoryBase(Espacio);
 const includeDetalle = [
   { model: Sede, attributes: ['id', 'codigo', 'nombre'] },
   { model: Equipamiento, as: 'equipamiento', attributes: ['id', 'nombre', 'cantidad'] },
-  { model: HorarioAtencion, as: 'horario', attributes: ['id', 'dia', 'apertura', 'cierre', 'habilitado'] }
+  { model: HorarioAtencion, as: 'horario', attributes: ['id', 'dia', 'apertura', 'cierre', 'habilitado'] },
+  { model: FotoEspacio, as: 'fotos', attributes: ['id', 'nombre', 'url', 'orden'] }
 ];
 
 /** REEMPLAZA findAll: espacios con su detalle, filtrando por sede, tipo o estado. */
@@ -25,7 +26,7 @@ repository.findAll = async ({ sedeId, tipo, estado } = {}) => {
     if (sedeId) where.sedeId = sedeId;
     if (tipo) where.tipo = tipo;
     if (estado) where.estado = estado;
-    return await Espacio.findAll({ where, include: includeDetalle, order: [['codigo', 'ASC']] });
+    return await Espacio.findAll({ where, include: includeDetalle, order: [['codigo', 'ASC'], [{ model: FotoEspacio, as: 'fotos' }, 'orden', 'ASC']] });
   } catch (error) {
     console.log(error);
     return null;
@@ -35,7 +36,11 @@ repository.findAll = async ({ sedeId, tipo, estado } = {}) => {
 /** REEMPLAZA findOne para traer también sede, equipamiento y horario. */
 repository.findOne = async (id) => {
   try {
-    return await Espacio.findOne({ where: { id }, include: includeDetalle });
+    return await Espacio.findOne({
+      where: { id },
+      include: includeDetalle,
+      order: [[{ model: FotoEspacio, as: 'fotos' }, 'orden', 'ASC']]
+    });
   } catch (error) {
     console.log(error);
     return null;
@@ -88,6 +93,29 @@ repository.reemplazarEquipamiento = async (espacioId, items) => {
       }
     });
     return await repository.findOne(espacioId);
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+/**
+ * Reemplaza las fotos del espacio (tabla hija) y deja la primera como `foto` principal
+ * del espacio, que es la que leen el buscador y el calendario (HU-3).
+ */
+repository.reemplazarFotos = async (espacioId, fotos) => {
+  try {
+    await sequelize.transaction(async (t) => {
+      await FotoEspacio.destroy({ where: { espacioId }, transaction: t });
+      if (fotos.length > 0) {
+        await FotoEspacio.bulkCreate(
+          fotos.map((f, orden) => ({ espacioId, nombre: f.nombre, url: f.url, orden })),
+          { transaction: t }
+        );
+      }
+      await Espacio.update({ foto: fotos[0]?.url ?? null }, { where: { id: espacioId }, transaction: t });
+    });
+    return true;
   } catch (error) {
     console.log(error);
     return null;

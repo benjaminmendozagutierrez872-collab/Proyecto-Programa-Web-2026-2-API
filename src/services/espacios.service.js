@@ -15,6 +15,7 @@ const TIPOS = ['laboratorio', 'sala', 'sala_reuniones', 'cabina', 'auditorio'];
 const ESTADOS = ['disponible', 'mantenimiento', 'baja'];
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 const MOTIVO_MIN = 5;
+const MAX_FOTOS = 5;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Errores por campo (vacío si todo está bien), como validarEspacio del frontend. */
@@ -29,6 +30,13 @@ function validarDatos(d) {
   if (!d.sedeId) errores.sedeId = 'Selecciona la sede.';
   if (d.piso !== undefined && d.piso !== null && d.piso !== '' && !Number.isInteger(Number(d.piso))) {
     errores.piso = 'El piso debe ser un número.';
+  }
+  if (d.fotos !== undefined) {
+    if (!Array.isArray(d.fotos) || d.fotos.length > MAX_FOTOS) {
+      errores.fotos = `Puedes subir hasta ${MAX_FOTOS} fotografías.`;
+    } else if (d.fotos.some((f) => typeof f?.url !== 'string' || !/^(data:image\/|https?:\/\/)/.test(f.url))) {
+      errores.fotos = 'Una de las fotografías no es válida.';
+    }
   }
   return errores;
 }
@@ -74,6 +82,7 @@ function aVistaEspacio(espacio, reservasVigentes = 0) {
     ubicacion: espacio.ubicacion,
     descripcion: espacio.descripcion,
     foto: espacio.foto,
+    fotos: (espacio.fotos ?? []).map((f) => ({ id: f.id, nombre: f.nombre, url: f.url })),
     estado: espacio.estado,
     motivoEstado: espacio.motivoEstado,
     fechaRestablecimiento: espacio.fechaRestablecimiento,
@@ -138,9 +147,19 @@ const datosDeEspacio = (b) => ({
   pabellon: b.pabellon ? String(b.pabellon).trim() : null,
   piso: b.piso === undefined || b.piso === null || b.piso === '' ? null : Number(b.piso),
   ubicacion: b.ubicacion ? String(b.ubicacion).trim() : null,
-  descripcion: b.descripcion ? String(b.descripcion).trim() : null,
-  ...(b.foto !== undefined ? { foto: b.foto || null } : {})
+  descripcion: b.descripcion ? String(b.descripcion).trim() : null
 });
+
+/** Lista de fotos del body (undefined si no la mandó: entonces no se tocan). */
+const fotosDeBody = (b) => (Array.isArray(b.fotos)
+  ? b.fotos.map((f) => ({ nombre: f.nombre ? String(f.nombre) : null, url: f.url }))
+  : undefined);
+
+async function guardarFotos(espacioId, fotos) {
+  if (fotos === undefined) return;
+  const ok = await repository.reemplazarFotos(espacioId, fotos);
+  if (!ok) throw crearError(500, 'No se pudieron guardar las fotografías.');
+}
 
 /* ------------------------------ Casos de uso ------------------------------ */
 
@@ -178,6 +197,7 @@ const crear = async (body) => {
 
   const creado = await repository.create({ ...datos, estado: 'disponible' });
   if (!creado) throw crearError(500, 'No se pudo registrar el espacio.');
+  await guardarFotos(creado.id, fotosDeBody(body));
   return aVistaEspacio(await buscarEspacio(creado.id), 0);
 };
 
@@ -194,6 +214,7 @@ const actualizar = async (id, body) => {
 
   const respuesta = await repository.update(datos, espacio.id);
   if (respuesta === null) throw crearError(500, 'No se pudieron guardar los cambios.');
+  await guardarFotos(espacio.id, fotosDeBody(body));
   return obtener(espacio.id);
 };
 
