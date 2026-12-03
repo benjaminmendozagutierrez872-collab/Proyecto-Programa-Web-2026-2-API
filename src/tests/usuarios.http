@@ -1,0 +1,68 @@
+@baseUrl = http://localhost:3005
+
+### 1. Listar sedes disponibles (para registro de encargado)
+GET {{baseUrl}}/usuarios/sedes
+
+### 2. Iniciar sesión (usuario de semilla)
+POST {{baseUrl}}/usuarios/login
+Content-Type: application/json
+
+{
+  "correo": "agomez@ulima.edu.pe",
+  "contrasena": "Aa1234"
+}
+
+### 3. Registrar nuevo estudiante
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "codigo": "20239999",
+  "nombres": "Juan",
+  "apellidos": "Rios",
+  "correo": "20239999@aloe.ulima.edu.pe",
+  "contrasena": "Password123!",
+  "rol": "estudiante",
+  "carrera": "Ingeniería de Sistemas",
+  "ciclo": 5
+}
+
+### 4. Obtener perfil de usuario por ID
+GET {{baseUrl}}/usuarios/1
+
+### 5. Actualizar perfil de usuario
+PUT {{baseUrl}}/usuarios/1
+Content-Type: application/json
+
+{
+  "nombres": "Alonso Editado",
+  "ciclo": 6
+}
+
+### 6. Cambiar contraseña
+PUT {{baseUrl}}/usuarios/1/contrasena
+Content-Type: application/json
+
+{
+  "contrasenaActual": "Password123!",
+  "contrasenaNueva": "NuevaClave123!"
+}
+
+### 7. Solicitar recuperación de contraseña
+POST {{baseUrl}}/usuarios/recuperacion
+Content-Type: application/json
+
+{
+  "correo": "alonso.ramirez@ulima.edu.pe"
+}
+
+### 8. Verificar token de recuperación (reemplazar TOKEN_AQUI con el devuelto arriba)
+GET {{baseUrl}}/usuarios/recuperacion/TOKEN_AQUI
+
+### 9. Restablecer contraseña con token
+PUT {{baseUrl}}/usuarios/recuperacion/TOKEN_AQUI
+Content-Type: application/json
+
+{
+  "contrasenaNueva": "Password123!"
+}

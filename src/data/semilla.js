@@ -19,6 +19,7 @@ import {
   Reserva, Invitado, EventoReserva
 } from '../models/relaciones.js'
 import initialDb from './datosIniciales/db.js'
+import { cifrarContrasena } from '../utils/contrasenas.js';
 
 /** Map { idViejo → idNuevo } numerando la lista desde 1. */
 const numerar = (lista) => new Map(lista.map((item, index) => [item.id, index + 1]));
@@ -51,7 +52,7 @@ const usuarios = initialDb.usuarios.map((u) => ({
   nombres: u.nombres,
   apellidos: u.apellidos,
   correo: u.correo,
-  contrasena: u.contrasena,
+  contrasena: cifrarContrasena(u.contrasena),
   rol: u.rol,
   carrera: u.carrera ?? null,
   ciclo: u.ciclo ?? null,
