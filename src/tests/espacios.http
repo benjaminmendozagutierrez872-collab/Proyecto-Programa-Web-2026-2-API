@@ -48,6 +48,24 @@ Content-Type: application/json
 
 { "encargadoId": 2, "codigo": "Z-901", "nombre": "Sala Z editada", "tipo": "sala", "capacidad": 8, "sedeId": 1, "piso": 3 }
 
+### 8b. Editar con fotografías (hasta 5; reemplaza la lista) -> 200, fotos: 2
+PUT {{url}}/13
+Content-Type: application/json
+
+{
+  "encargadoId": 2, "codigo": "Z-901", "nombre": "Sala Z editada", "tipo": "sala", "capacidad": 8, "sedeId": 1,
+  "fotos": [
+    { "nombre": "a.jpg", "url": "data:image/jpeg;base64,/9j/4AAQSkZJRg==" },
+    { "nombre": "b.jpg", "url": "data:image/jpeg;base64,/9j/4AAQSkZJRg==" }
+  ]
+}
+
+### 8c. Foto inválida -> 400 VALIDACION (campos.fotos)
+PUT {{url}}/13
+Content-Type: application/json
+
+{ "encargadoId": 2, "codigo": "Z-901", "nombre": "X", "tipo": "sala", "capacidad": 8, "sedeId": 1, "fotos": [ { "url": "hola" } ] }
+
 ### 9. Guardar equipamiento (reemplaza la lista) → 200
 PUT {{url}}/13/equipamiento
 Content-Type: application/json
