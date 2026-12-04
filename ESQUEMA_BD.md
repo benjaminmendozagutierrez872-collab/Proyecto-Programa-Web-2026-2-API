@@ -61,6 +61,8 @@ id · usuarioId FK → usuarios (CASCADE) · token STRING unique · expiraEn DAT
 | ubicacion | STRING null | |
 | estado | STRING | disponible \| mantenimiento \| baja |
 | motivoEstado | STRING null | |
+| fechaRestablecimiento | DATEONLY null | solo en mantenimiento (HU-2) |
+| descripcion | TEXT null | descripción del espacio (HU-2) |
 | duracionBloque | INTEGER default 60 | del horario de atención |
 | foto | TEXT null | foto propia del espacio (PR #16 de HU-2). Si es null, el frontend usa la ilustración por tipo (`utils/imagenEspacio.js`) |
 
@@ -69,6 +71,10 @@ id · espacioId FK (CASCADE) · nombre STRING · cantidad INTEGER
 
 ### 6. horarios_atencion (hija de espacios, HU-2)
 id · espacioId FK (CASCADE) · dia STRING ('lunes'…'domingo') · apertura STRING 'HH:mm' null · cierre STRING null · habilitado BOOLEAN
+
+### 6b. fotos_espacio (hija de espacios, HU-2)
+id · espacioId FK (CASCADE) · nombre STRING null · url TEXT (data URL o enlace) · orden INTEGER (0 = principal)
+La primera foto también se copia a `espacios.foto`, que es la que leen el buscador y el calendario (HU-3).
 
 ### 7. bloques_horarios (HU-3/4/5)
 id · horaInicio STRING 'HH:mm' · horaFin STRING · etiqueta STRING
@@ -139,6 +145,7 @@ El código completo está en `src/models/relaciones.js`. Resumen:
 | sedes 1 → N espacios | sedeId | |
 | espacios 1 → N equipamientos (CASCADE) | espacioId | `equipamiento` |
 | espacios 1 → N horarios_atencion (CASCADE) | espacioId | `horario` |
+| espacios 1 → N fotos_espacio (CASCADE) | espacioId | `fotos` |
 | usuarios 1 → N reservas | usuarioId | |
 | espacios 1 → N reservas | espacioId | |
 | bloques_horarios 1 → N reservas | bloqueId | |

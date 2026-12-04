@@ -1,0 +1,111 @@
+### HU-2 · Pruebas del catálogo de espacios (extensión REST Client)
+# Antes: npm run semilla y npm run dev. Encargado Carlos = 2, estudiante Ana = 1.
+# Espacio 4 (Q-101) tiene 1 reserva vigente; espacio 3 (N-105) tiene 2.
+
+@url = http://localhost:3005/espacios
+@restablecimiento = {{$localDatetime 'YYYY-MM-DD' 30 d}}
+
+### 1. Listado de la sede con filtros → 12 espacios, con reservasVigentes
+GET {{url}}?sedeId=1&tipo=sala&estado=disponible&texto=E-2
+
+### 2. Ficha de un espacio (equipamiento, horario y sede incluidos)
+GET {{url}}/1
+
+### 3. Espacio que no existe → 404 NO_ENCONTRADO
+GET {{url}}/999
+
+### 4. Crear espacio → 201
+POST {{url}}
+Content-Type: application/json
+
+{
+  "encargadoId": 2, "codigo": "Z-901", "nombre": "Sala Z", "tipo": "sala",
+  "capacidad": 6, "sedeId": 1, "pabellon": "Pabellón Z", "piso": 2,
+  "descripcion": "Sala de prueba"
+}
+
+### 5. Mismo código otra vez → 409 CODIGO_DUPLICADO
+POST {{url}}
+Content-Type: application/json
+
+{ "encargadoId": 2, "codigo": "Z-901", "nombre": "Otra", "tipo": "sala", "capacidad": 4, "sedeId": 1 }
+
+### 6. Datos inválidos → 400 VALIDACION con `campos`
+POST {{url}}
+Content-Type: application/json
+
+{ "encargadoId": 2, "codigo": "", "capacidad": 0 }
+
+### 7. Un estudiante no puede crear → 403 SIN_PERMISO
+POST {{url}}
+Content-Type: application/json
+
+{ "encargadoId": 1, "codigo": "Z-902", "nombre": "X", "tipo": "sala", "capacidad": 4, "sedeId": 1 }
+
+### 8. Editar datos generales → 200
+PUT {{url}}/13
+Content-Type: application/json
+
+{ "encargadoId": 2, "codigo": "Z-901", "nombre": "Sala Z editada", "tipo": "sala", "capacidad": 8, "sedeId": 1, "piso": 3 }
+
+### 8b. Editar con fotografías (hasta 5; reemplaza la lista) -> 200, fotos: 2
+PUT {{url}}/13
+Content-Type: application/json
+
+{
+  "encargadoId": 2, "codigo": "Z-901", "nombre": "Sala Z editada", "tipo": "sala", "capacidad": 8, "sedeId": 1,
+  "fotos": [
+    { "nombre": "a.jpg", "url": "data:image/jpeg;base64,/9j/4AAQSkZJRg==" },
+    { "nombre": "b.jpg", "url": "data:image/jpeg;base64,/9j/4AAQSkZJRg==" }
+  ]
+}
+
+### 8c. Foto inválida -> 400 VALIDACION (campos.fotos)
+PUT {{url}}/13
+Content-Type: application/json
+
+{ "encargadoId": 2, "codigo": "Z-901", "nombre": "X", "tipo": "sala", "capacidad": 8, "sedeId": 1, "fotos": [ { "url": "hola" } ] }
+
+### 9. Guardar equipamiento (reemplaza la lista) → 200
+PUT {{url}}/13/equipamiento
+Content-Type: application/json
+
+{ "encargadoId": 2, "equipamiento": [ { "nombre": "Pizarra", "cantidad": 2 }, { "nombre": "Televisor", "cantidad": 1 } ] }
+
+### 10. Guardar horario de atención → 200
+PUT {{url}}/13/horario
+Content-Type: application/json
+
+{
+  "encargadoId": 2, "duracion": 60,
+  "dias": [
+    { "id": "lunes", "enabled": true, "open": "07:00", "close": "22:00" },
+    { "id": "martes", "enabled": true, "open": "07:00", "close": "22:00" },
+    { "id": "miercoles", "enabled": true, "open": "07:00", "close": "22:00" },
+    { "id": "jueves", "enabled": true, "open": "07:00", "close": "22:00" },
+    { "id": "viernes", "enabled": true, "open": "07:00", "close": "20:00" },
+    { "id": "sabado", "enabled": true, "open": "08:00", "close": "14:00" },
+    { "id": "domingo", "enabled": false, "open": "", "close": "" }
+  ]
+}
+
+### 11. Mantenimiento → 200, reservasCanceladas: 1 (espacio 4)
+PUT {{url}}/4/estado
+Content-Type: application/json
+
+{ "encargadoId": 2, "estado": "mantenimiento", "motivo": "Cambio de luminarias", "fechaRestablecimiento": "{{restablecimiento}}" }
+
+### 12. Volver a disponible → 200
+PUT {{url}}/4/estado
+Content-Type: application/json
+
+{ "encargadoId": 2, "estado": "disponible" }
+
+### 13. "Eliminar" = baja lógica → 200 { baja: true, reservasCanceladas: 2 } (espacio 3)
+DELETE {{url}}/3
+Content-Type: application/json
+
+{ "encargadoId": 2, "motivo": "Cabina retirada del campus" }
+
+### 14. El espacio sigue existiendo con estado "baja" y su historial intacto
+GET {{url}}/3

@@ -36,7 +36,7 @@ src/tests/pruebas.http         pruebas con REST Client
 | HU | Modelos |
 |---|---|
 | HU-1 | sede, usuario, tokenRecuperacion |
-| HU-2 | espacio (+ foto), equipamiento, horarioAtencion |
+| HU-2 | espacio, fotoEspacio, equipamiento, horarioAtencion |
 | HU-4 | bloqueHorario, reserva, invitado, eventoReserva |
 | HU-5 | bloqueo, bloqueoBloque + columnas de llegada y cancelación de reserva |
 | HU-6 | incidencia, comentarioIncidencia |
@@ -73,6 +73,14 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-5 | `GET /operacion/reservas?sedeId=1&texto=&espacioId=&estado=` | Búsqueda por código, estudiante, correo o código de alumno |
 | HU-5 | `GET /operacion/espacios?sedeId=1` | Espacios de la sede para el filtro de la búsqueda |
 | HU-5 | `GET /operacion/encargados?correo=…` | **Puente temporal**: id numérico del encargado mientras el login (HU-1) siga en localStorage |
+| HU-2 | `GET /espacios?sedeId&tipo&estado&texto` | Catálogo con equipamiento, horario, sede y `reservasVigentes` |
+| HU-2 | `GET /espacios/:id` | Ficha de un espacio |
+| HU-2 | `POST /espacios` | Registra un espacio (valida campos y código único). Acepta `fotos: [{ nombre, url }]` (hasta 5) |
+| HU-2 | `PUT /espacios/:id` | Edita los datos generales. Si manda `fotos`, reemplaza la lista de fotografías; si no, no las toca |
+| HU-2 | `PUT /espacios/:id/equipamiento` | Reemplaza la lista de equipamiento (body: `encargadoId`, `equipamiento`) |
+| HU-2 | `PUT /espacios/:id/horario` | Guarda el horario de atención y la duración del bloque |
+| HU-2 | `PUT /espacios/:id/estado` | Cambia a disponible, mantenimiento o baja; si no es disponible cancela las reservas futuras en una transacción |
+| HU-2 | `DELETE /espacios/:id` | **Baja lógica**: pasa a estado `baja` (con motivo) y cancela las reservas futuras. No borra la fila, para conservar el historial |
 | HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
 
 
