@@ -13,7 +13,7 @@ import disponibilidadRouter from './src/routes/disponibilidad.routes.js' // HU-3
 import bloqueosRouter from './src/routes/bloqueos.routes.js'         // HU-5
 import bloquesHorariosRouter from './src/routes/bloquesHorarios.routes.js' // HU-4 (lectura que usa HU-5)
 import operacionRouter from './src/routes/operacion.routes.js'       // HU-5
-// import incidenciasRouter from './src/routes/incidencias.routes.js' // HU-6
+import incidenciasRouter from './src/routes/incidencias.routes.js' // HU-6
 
 const app = express();
 app.use(bodyParser.json({ limit: '5mb' })); // 5mb porque la foto de un espacio puede viajar en base64
@@ -30,6 +30,6 @@ app.use('/disponibilidad', disponibilidadRouter);
 app.use('/bloqueos', bloqueosRouter);
 app.use('/bloques-horarios', bloquesHorariosRouter);
 app.use('/operacion', operacionRouter);
-// app.use('/incidencias', incidenciasRouter);
+app.use('/incidencias', incidenciasRouter);
 
 export default app;
