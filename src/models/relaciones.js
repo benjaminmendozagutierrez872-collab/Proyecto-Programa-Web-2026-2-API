@@ -10,6 +10,7 @@ import TokenRecuperacion from './tokenRecuperacion.js';
 import Espacio from './espacio.js';
 import Equipamiento from './equipamiento.js';
 import HorarioAtencion from './horarioAtencion.js';
+import FotoEspacio from './fotoEspacio.js';
 import BloqueHorario from './bloqueHorario.js';
 import Reserva from './reserva.js';
 import Invitado from './invitado.js';
@@ -36,6 +37,9 @@ Equipamiento.belongsTo(Espacio, { foreignKey: 'espacioId' });
 
 Espacio.hasMany(HorarioAtencion, { foreignKey: 'espacioId', as: 'horario', onDelete: 'CASCADE' });
 HorarioAtencion.belongsTo(Espacio, { foreignKey: 'espacioId' });
+
+Espacio.hasMany(FotoEspacio, { foreignKey: 'espacioId', as: 'fotos', onDelete: 'CASCADE' });
+FotoEspacio.belongsTo(Espacio, { foreignKey: 'espacioId' });
 
 // ---------------- HU-4: reservas (+ hijas) ----------------
 // usuarios 1 ----> N reservas N <---- 1 espacios
@@ -93,7 +97,7 @@ ComentarioIncidencia.belongsTo(Usuario, { foreignKey: 'autorId', as: 'autor' });
 
 export {
   Sede, Usuario, TokenRecuperacion,
-  Espacio, Equipamiento, HorarioAtencion,
+  Espacio, Equipamiento, HorarioAtencion, FotoEspacio,
   BloqueHorario, Reserva, Invitado, EventoReserva,
   Bloqueo, BloqueoBloque,
   Incidencia, ComentarioIncidencia

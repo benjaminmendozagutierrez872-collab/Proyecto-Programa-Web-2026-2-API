@@ -36,7 +36,7 @@ src/tests/pruebas.http         pruebas con REST Client
 | HU | Modelos |
 |---|---|
 | HU-1 | sede, usuario, tokenRecuperacion |
-| HU-2 | espacio (+ foto), equipamiento, horarioAtencion |
+| HU-2 | espacio, fotoEspacio, equipamiento, horarioAtencion |
 | HU-4 | bloqueHorario, reserva, invitado, eventoReserva |
 | HU-5 | bloqueo, bloqueoBloque + columnas de llegada y cancelación de reserva |
 | HU-6 | incidencia, comentarioIncidencia |
@@ -80,7 +80,21 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-6 | `PUT /incidencias/:id/estado` | Actualiza el estado y registra la solución al resolver |
 | HU-6 | `GET /incidencias/estudiantes/por-correo?correo=…` | **Puente temporal**: resuelve el id numérico del estudiante mientras el login siga en localStorage |
 | HU-6 | `GET /incidencias/espacios` | Devuelve el catálogo de espacios para el formulario de incidencias |
+| HU-2 | `GET /espacios?sedeId&tipo&estado&texto` | Catálogo con equipamiento, horario, sede y `reservasVigentes` |
+| HU-2 | `GET /espacios/:id` | Ficha de un espacio |
+| HU-2 | `POST /espacios` | Registra un espacio (valida campos y código único). Acepta `fotos: [{ nombre, url }]` (hasta 5) |
+| HU-2 | `PUT /espacios/:id` | Edita los datos generales. Si manda `fotos`, reemplaza la lista de fotografías; si no, no las toca |
+| HU-2 | `PUT /espacios/:id/equipamiento` | Reemplaza la lista de equipamiento (body: `encargadoId`, `equipamiento`) |
+| HU-2 | `PUT /espacios/:id/horario` | Guarda el horario de atención y la duración del bloque |
+| HU-2 | `PUT /espacios/:id/estado` | Cambia a disponible, mantenimiento o baja; si no es disponible cancela las reservas futuras en una transacción |
+| HU-2 | `DELETE /espacios/:id` | **Baja lógica**: pasa a estado `baja` (con motivo) y cancela las reservas futuras. No borra la fila, para conservar el historial |
 | HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
+| HU-4 | `GET /reservas?usuarioId=1&estado&desde&hasta&texto` | Mis reservas: próximas e históricas, con filtros |
+| HU-4 | `GET /reservas/validacion?usuarioId&espacioId&bloqueId&fecha` | ¿Se puede reservar ese bloque? Devuelve el impedimento (tope, solapamiento…), el resumen y el uso semanal |
+| HU-4 | `GET /reservas/uso-semanal?usuarioId=1&fecha` | Horas usadas en la semana, inasistencias y bloqueo |
+| HU-4 | `GET /reservas/:id?usuarioId=1` | Detalle por id o por código (solo su dueño) |
+| HU-4 | `POST /reservas` | Crea la reserva con invitados e historial en una transacción |
+| HU-4 | `PATCH /reservas/:id` | Cancela como estudiante (body: `estado: 'cancelada'`, `usuarioId`, `motivo`); con menos de 2 h queda como tardía |
 
 
 En los `PUT` de `/operacion` se puede mandar `"hora": "10:05"` para simular la hora actual al probar

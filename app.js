@@ -6,8 +6,11 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 
 // Un router por entidad. Se agregan a medida que cada HU tenga sus rutas:
-import usuariosRouter from './src/routes/usuarios.routes.js'      // HU-1
+// import usuariosRouter from './src/routes/usuarios.routes.js'      // HU-1
 // import espaciosRouter from './src/routes/espacios.routes.js'      // HU-2 / HU-3
+import reservasRouter from './src/routes/reservas.routes.js'      // HU-4 / HU-5
+import usuariosRouter from './src/routes/usuarios.routes.js'      // HU-1
+import espaciosRouter from './src/routes/espacios.routes.js'         // HU-2
 // import reservasRouter from './src/routes/reservas.routes.js'      // HU-4 / HU-5
 import disponibilidadRouter from './src/routes/disponibilidad.routes.js' // HU-3
 import bloqueosRouter from './src/routes/bloqueos.routes.js'         // HU-5
@@ -20,11 +23,14 @@ app.use(bodyParser.json({ limit: '5mb' })); // 5mb porque la foto de un espacio 
 app.use(cors());
 
 app.get('/', (req, resp) => {
-  return resp.json({ message: "HEALTHY", code: 200})
+  return resp.json({ message: "HEALTHY", code: 200 })
 })
 
-app.use('/usuarios', usuariosRouter);
+// app.use('/usuarios', usuariosRouter);
 // app.use('/espacios', espaciosRouter);
+app.use('/reservas', reservasRouter);
+app.use('/usuarios', usuariosRouter);
+app.use('/espacios', espaciosRouter);
 // app.use('/reservas', reservasRouter);
 app.use('/disponibilidad', disponibilidadRouter);
 app.use('/bloqueos', bloqueosRouter);

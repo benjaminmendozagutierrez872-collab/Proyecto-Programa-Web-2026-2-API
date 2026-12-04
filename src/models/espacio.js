@@ -47,6 +47,14 @@ const Espacio = sequelize.define('espacio', {
     type: DataTypes.STRING,
     allowNull: true
   },
+  fechaRestablecimiento: {  // 'YYYY-MM-DD', solo cuando el estado es mantenimiento
+    type: DataTypes.DATEONLY,
+    allowNull: true
+  },
+  descripcion: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   duracionBloque: {         // minutos, del horario de atención
     type: DataTypes.INTEGER,
     allowNull: false,
