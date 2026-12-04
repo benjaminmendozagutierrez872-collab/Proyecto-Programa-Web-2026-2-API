@@ -82,6 +82,12 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-2 | `PUT /espacios/:id/estado` | Cambia a disponible, mantenimiento o baja; si no es disponible cancela las reservas futuras en una transacción |
 | HU-2 | `DELETE /espacios/:id` | **Baja lógica**: pasa a estado `baja` (con motivo) y cancela las reservas futuras. No borra la fila, para conservar el historial |
 | HU-4 | `GET /bloques-horarios` | Bloques horarios ordenados por hora (lectura; la usa HU-5) |
+| HU-4 | `GET /reservas?usuarioId=1&estado&desde&hasta&texto` | Mis reservas: próximas e históricas, con filtros |
+| HU-4 | `GET /reservas/validacion?usuarioId&espacioId&bloqueId&fecha` | ¿Se puede reservar ese bloque? Devuelve el impedimento (tope, solapamiento…), el resumen y el uso semanal |
+| HU-4 | `GET /reservas/uso-semanal?usuarioId=1&fecha` | Horas usadas en la semana, inasistencias y bloqueo |
+| HU-4 | `GET /reservas/:id?usuarioId=1` | Detalle por id o por código (solo su dueño) |
+| HU-4 | `POST /reservas` | Crea la reserva con invitados e historial en una transacción |
+| HU-4 | `PATCH /reservas/:id` | Cancela como estudiante (body: `estado: 'cancelada'`, `usuarioId`, `motivo`); con menos de 2 h queda como tardía |
 
 
 En los `PUT` de `/operacion` se puede mandar `"hora": "10:05"` para simular la hora actual al probar
