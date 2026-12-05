@@ -3,7 +3,18 @@ import repository from '../repositories/incidencias.repository.js';
 import { crearError } from '../utils/errores.js';
 import { exigirEncargado } from '../utils/permisos.js';
 
-const TIPOS = ['equipamiento', 'infraestructura', 'limpieza', 'seguridad', 'otro'];
+// Valores actuales del formulario HU-6. Se conservan los anteriores para no
+// invalidar incidencias existentes ni clientes que todavía los envíen.
+const TIPOS = [
+  'equipo_fallas',
+  'limpieza',
+  'mobiliario_danado',
+  'falta_equipamiento',
+  'otro',
+  'equipamiento',
+  'infraestructura',
+  'seguridad'
+];
 const ESTADOS = ['recibida', 'en_atencion', 'resuelta', 'desestimada'];
 
 function idValido(valor) {
@@ -64,6 +75,8 @@ async function crear(datos = {}) {
 
   if (descripcion.length < 10) {
     campos.descripcion = 'Describe la incidencia con al menos 10 caracteres.';
+  } else if (descripcion.length > 500) {
+    campos.descripcion = 'La descripción no puede superar los 500 caracteres.';
   }
 
   if (!datos.detectadaEn || Number.isNaN(detectadaEn.getTime())) {
