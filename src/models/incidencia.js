@@ -14,7 +14,7 @@ const Incidencia = sequelize.define('incidencia', {
     allowNull: false,
     unique: true
   },
-  tipo: {                   // equipamiento | infraestructura | limpieza | seguridad | otro
+  tipo: {                   // tipos HU-6 actuales y legados; se validan en el servicio
     type: DataTypes.STRING,
     allowNull: false
   },
