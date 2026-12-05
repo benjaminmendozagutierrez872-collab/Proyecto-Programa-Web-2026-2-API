@@ -1,0 +1,119 @@
+### HU-6 · Pruebas de incidencias (extensión REST Client)
+# Antes: configurar la conexión local a PostgreSQL, ejecutar npm run semilla y npm run dev.
+# La semilla crea a Ana (estudiante = 1), Carlos (encargado = 2) y espacios.
+# Ejecutar las solicitudes en orden: las últimas usan el id devuelto al crear el reporte.
+
+@url = http://localhost:3005/incidencias
+@estudianteId = 1
+@encargadoId = 2
+@espacioId = 3
+
+### 1. Catálogo de espacios para el formulario de incidencias
+GET {{url}}/espacios
+
+### 2. Resolver el id numérico del estudiante por su correo
+GET {{url}}/estudiantes/por-correo?correo=agomez%40ulima.edu.pe
+
+### 3. Resolver un correo inexistente → 404 NO_ENCONTRADO
+GET {{url}}/estudiantes/por-correo?correo=no-existe%40ulima.edu.pe
+
+### 4. Listar incidencias del estudiante Ana
+GET {{url}}/usuario/{{estudianteId}}
+
+### 5. Listar incidencias como encargado; admite filtros espacioId, tipo y estado
+GET {{url}}?encargadoId={{encargadoId}}
+
+### 6. Listar sin encargado → 403 SIN_PERMISO
+GET {{url}}
+
+### 7. Crear una incidencia → 201; copia el id de la respuesta para las siguientes solicitudes
+# @name crearIncidencia
+POST {{url}}
+Content-Type: application/json
+
+{
+  "usuarioId": {{estudianteId}},
+  "espacioId": {{espacioId}},
+  "tipo": "equipamiento",
+  "descripcion": "El proyector no enciende al iniciar la clase",
+  "equipamientoAfectado": "Proyector",
+  "detectadaEn": "2026-12-04T17:00:00.000Z"
+}
+
+### 8. Datos inválidos → 400 VALIDACION, con error en descripcion
+POST {{url}}
+Content-Type: application/json
+
+{
+  "usuarioId": {{estudianteId}},
+  "espacioId": {{espacioId}},
+  "tipo": "equipamiento",
+  "descripcion": "Falla",
+  "detectadaEn": "2026-12-04T17:00:00.000Z"
+}
+
+### 9. Estudiante intenta cambiar el estado → 403 SIN_PERMISO
+@incidenciaId = {{crearIncidencia.response.body.id}}
+PUT {{url}}/{{incidenciaId}}/estado
+Content-Type: application/json
+
+{
+  "encargadoId": {{estudianteId}},
+  "estado": "en_atencion"
+}
+
+### 10. Agregar comentario de seguimiento como estudiante reportante → 201
+POST {{url}}/{{incidenciaId}}/comentarios
+Content-Type: application/json
+
+{
+  "autorId": {{estudianteId}},
+  "texto": "El problema continúa después de reiniciar el equipo"
+}
+
+### 11. Agregar comentario de seguimiento como encargado → 201
+POST {{url}}/{{incidenciaId}}/comentarios
+Content-Type: application/json
+
+{
+  "autorId": {{encargadoId}},
+  "texto": "El encargado revisará el equipo durante el día"
+}
+
+### 12. Cambiar estado a en_atencion → 200
+PUT {{url}}/{{incidenciaId}}/estado
+Content-Type: application/json
+
+{
+  "encargadoId": {{encargadoId}},
+  "estado": "en_atencion"
+}
+
+### 13. Resolver sin solución → 400 VALIDACION
+PUT {{url}}/{{incidenciaId}}/estado
+Content-Type: application/json
+
+{
+  "encargadoId": {{encargadoId}},
+  "estado": "resuelta",
+  "solucion": ""
+}
+
+### 14. Resolver con solución → 200
+PUT {{url}}/{{incidenciaId}}/estado
+Content-Type: application/json
+
+{
+  "encargadoId": {{encargadoId}},
+  "estado": "resuelta",
+  "solucion": "Se reemplazó el cable de alimentación del proyector"
+}
+
+### 15. Incidencia inexistente → 404 NO_ENCONTRADO
+PUT {{url}}/999999/estado
+Content-Type: application/json
+
+{
+  "encargadoId": {{encargadoId}},
+  "estado": "en_atencion"
+}

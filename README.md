@@ -73,6 +73,13 @@ Cada HU agrega aquí los suyos. Las pruebas de cada HU van en su propio archivo 
 | HU-5 | `GET /operacion/reservas?sedeId=1&texto=&espacioId=&estado=` | Búsqueda por código, estudiante, correo o código de alumno |
 | HU-5 | `GET /operacion/espacios?sedeId=1` | Espacios de la sede para el filtro de la búsqueda |
 | HU-5 | `GET /operacion/encargados?correo=…` | **Puente temporal**: id numérico del encargado mientras el login (HU-1) siga en localStorage |
+| HU-6 | `GET /incidencias/usuario/:id` | Lista las incidencias reportadas por un estudiante |
+| HU-6 | `GET /incidencias?encargadoId=2&espacioId&tipo&estado` | Lista incidencias para el encargado con filtros opcionales |
+| HU-6 | `POST /incidencias` | Registra una incidencia y su comentario inicial de reporte |
+| HU-6 | `POST /incidencias/:id/comentarios` | Agrega un comentario de seguimiento |
+| HU-6 | `PUT /incidencias/:id/estado` | Actualiza el estado y registra la solución al resolver |
+| HU-6 | `GET /incidencias/estudiantes/por-correo?correo=…` | **Puente temporal**: resuelve el id numérico del estudiante mientras el login siga en localStorage |
+| HU-6 | `GET /incidencias/espacios` | Devuelve el catálogo de espacios para el formulario de incidencias |
 | HU-2 | `GET /espacios?sedeId&tipo&estado&texto` | Catálogo con equipamiento, horario, sede y `reservasVigentes` |
 | HU-2 | `GET /espacios/:id` | Ficha de un espacio |
 | HU-2 | `POST /espacios` | Registra un espacio (valida campos y código único). Acepta `fotos: [{ nombre, url }]` (hasta 5) |
