@@ -5,7 +5,7 @@ const buscarPorCorreo = (correo) =>
 
 const buscarPorId = (id) =>
   Usuario.findByPk(id, {
-    include: [{ model: Sede, as: 'sedeAsignada', attributes: ['id', 'codigo', 'nombre'] }]
+        include: [{ model: Sede, attributes: ['id', 'codigo', 'nombre'] }]
   });
 
 const crear = (datos) =>
